@@ -1,0 +1,19 @@
+services:
+  client:
+    build:
+      context: ./client
+      dockerfile: DockerFile
+    ports:
+      - "5173:80"
+
+  server:
+    build:
+      context: ./server
+      dockerfile: DockerFile
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./server/.env
+    environment:
+      DB_HOST: host.docker.internal
+      DB_PORT: 5432

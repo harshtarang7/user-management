@@ -1,4 +1,3 @@
-import React from 'react'
 import { AppSidebar } from '../sidebar/Sidebar'
 import Header from '../header/Header'
 import { SidebarProvider } from '../../components/ui/sidebar'

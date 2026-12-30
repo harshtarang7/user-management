@@ -5,7 +5,7 @@ import { UserLoginRequestDTO } from "./dto/user.login.request";
 import { Iuser, UserLoginResponseDto } from "./dto/user.login.response";
 
 export class UserService {
-  constructor() {}
+  constructor() { }
 
   async userLogin(dto: UserLoginRequestDTO): Promise<UserLoginResponseDto> {
     try {
@@ -38,55 +38,71 @@ export class UserService {
   }
 
   async userList(dto: UserListRequestDto): Promise<UserListResponseDto> {
-    const { page = 1, limit = 10, searchTerm } = dto;
+    const page = Math.max(1, Number(dto.page) || 1);
+    const limit = Math.min(Math.max(Number(dto.limit) || 10, 1), 100);
     const offset = (page - 1) * limit;
+    const searchTerm = dto.searchTerm?.trim();
+
 
     try {
       const params: (string | number)[] = [limit, offset];
       let searchFilter = "";
-      let countSearchFilter = "";
 
       if (searchTerm) {
-        searchFilter = `AND (username ILIKE $3 OR email ILIKE $3)`;
-        countSearchFilter = `AND (username ILIKE $1 OR email ILIKE $1)`;
         params.push(`%${searchTerm}%`);
+        searchFilter = `
+        AND (
+          username ILIKE $3
+          OR email ILIKE $3
+        )
+      `;
       }
 
-      const userQuery = `
-      SELECT *
-      FROM users
-      WHERE active = true
-      ${searchFilter}
-      ORDER BY id ASC
-      LIMIT $1 OFFSET $2
+      const query = `
+      WITH user_count AS (
+        SELECT COUNT(*)::int AS total
+        FROM users
+        WHERE active = true
+        ${searchFilter}
+      ),
+
+      user_data AS (
+        SELECT id, username, email, mobile
+        FROM users
+        WHERE active = true
+        ${searchFilter}
+        ORDER BY id ASC
+        LIMIT $1 OFFSET $2
+      )
+
+      SELECT
+        user_count.total,
+        COALESCE(
+          json_agg(user_data ORDER BY user_data.id)
+            FILTER (WHERE user_data.id IS NOT NULL),
+          '[]'::json
+        ) AS users
+
+      FROM user_count
+      LEFT JOIN user_data ON TRUE
+      GROUP BY user_count.total;
     `;
 
-      const { rows } = await client.query(userQuery, params);
+      const { rows } = await client.query(query, params);
 
-      if (rows.length === 0) {
-        throw new Error("no users exist");
-      }
+      const result = rows[0];
 
-      const countQuery = `
-      SELECT COUNT(*) AS total
-      FROM users
-      WHERE active = true
-      ${countSearchFilter}
-      `;
-
-      const countParams = searchTerm ? [`%${searchTerm}%`] : [];
-      const { rows: countRows } = await client.query(countQuery, countParams);
-      const total = Number(countRows[0].total);
+      const total = result.total;
 
       return {
-        users: rows,
+        users: result.users || [],
         total,
         page,
         limit,
         totalPages: Math.ceil(total / limit),
       };
     } catch (error) {
-      if(error instanceof Error){
+      if (error instanceof Error) {
         throw error
       }
       throw error;
@@ -105,7 +121,7 @@ export class UserService {
       if (rows.length === 0) {
         throw new Error("No user exists with this ID");
       }
-      
+
       return rows[0] as Iuser;
     } catch (error) {
       throw error;

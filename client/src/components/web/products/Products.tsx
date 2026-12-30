@@ -1,25 +1,15 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Table,
   TableBody,
-  TableCaption,
   TableCell,
-  TableFooter,
   TableHead,
   TableHeader,
   TableRow,
 } from "../../ui/table";
-import type { InterfaceProduct, InterfaceUser } from "../../../types/type";
-import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "../../ui/pagination";
+import type { InterfaceProduct } from "../../../types/type";
 import { Button } from "../../ui/button";
 
-type ProductsTableInterface = {
-  name: string;
-  description: string;
-  sku: string;
-  price: number;
-  is_deleted: boolean;
-};
 
 function Products() {
   const [products, setProducts] = useState<InterfaceProduct[]>([]);
@@ -31,6 +21,7 @@ function Products() {
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [rowsPerPage, setRowsPerPage] = useState(10);
 
+  console.log(rowsPerPage)
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(search);
@@ -134,6 +125,7 @@ function Products() {
       </Table>
 
       <div className="flex items-center justify-between mt-4">
+        <p>rows per page : {rowsPerPage}</p>
         <p className="text-sm text-muted-foreground">
           Page {currentPage} of {totalPages}
         </p>

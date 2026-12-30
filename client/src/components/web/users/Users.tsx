@@ -10,13 +10,6 @@ import {
 import type { InterfaceUser } from "../../../types/type";
 import { Button } from "../../ui/button";
 
-type UserTableInterface = {
-  name: string;
-  email: string;
-  dob: string;
-  active: boolean;
-};
-
 function Users() {
   const [users, setUsers] = useState<InterfaceUser[]>([]);
   const [loading, setLoading] = useState(false);
@@ -25,8 +18,8 @@ function Users() {
   const [totalPages, setTotalPages] = useState<number | null>(null);
   const [search, setSearch] = useState<string>('')
   const [debouncedSearch, setDebouncedSearch] = useState("");
+  // const debouncedSearch = useDebounce(search, 500);
   const [rowsPerPage, setRowsPerPage] = useState(10);
-  console.log(search)
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -55,14 +48,15 @@ function Users() {
         );
 
         const data = await response.json();
-        console.log('dataa', data.data);
+
         if (controller.signal.aborted) return;
-        // console.log(data.users)
-        setUsers(data.data?.users);
+
+        setUsers(data?.data?.users);
         setRowsPerPage(data?.data?.limit);
         setTotal(data?.data?.total)
         setTotalPages(data?.data?.totalPages)
         setLoading(false);
+
       } catch (error) {
         if (!controller.signal.aborted) {
           console.error(error);
@@ -108,8 +102,8 @@ function Users() {
                 Loading...
               </TableCell>
             </TableRow>
-          ) : users.length > 0 ? (
-            users.map((user, index) => (
+          ) : users?.length > 0 ? (
+            users?.map((user, index) => (
               <TableRow key={index}>
                 <TableCell>{user.id}</TableCell>
                 <TableCell>{user.username}</TableCell>
@@ -129,6 +123,7 @@ function Users() {
       </Table>
 
       <div className="flex items-center justify-between mt-4">
+        <p>rows per page : {rowsPerPage}</p>
         <p className="text-sm text-muted-foreground">
           Page {currentPage} of {totalPages}
         </p>

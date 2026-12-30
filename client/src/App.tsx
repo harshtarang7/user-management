@@ -1,5 +1,5 @@
 import './App.css'
-import { BrowserRouter as Router, Route, Routes, Navigate } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 import DashboardLayout from './common/layout/DashboardLayout';
 import Products from './components/web/products/Products';
 import Users from './components/web/users/Users';

@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { Sidebar, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarHeader } from "../../components/ui/sidebar";
+import { Sidebar, SidebarFooter, SidebarGroupContent, SidebarHeader } from "../../components/ui/sidebar";
 
 
 export function AppSidebar() {

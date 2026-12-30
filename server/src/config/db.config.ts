@@ -10,6 +10,9 @@ const client = new Client({
   database: process.env.DB_NAME,
   password: process.env.DB_PASS,
   port: 5432,
+  ssl:{
+    rejectUnauthorized:false
+  },
 });
 
 export async function connectDB() {

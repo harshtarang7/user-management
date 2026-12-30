@@ -1,14 +1,8 @@
 import { useState } from "react";
 import { Input } from "../../ui/input";
-import type { InterfaceUser } from "../../../types/type";
 import { Button } from "../../ui/button";
 import { useNavigate } from "react-router";
 import { toast } from "../../ui/toast";
-
-interface UserInterface {
-  user: InterfaceUser;
-  otp: string;
-}
 
 function Login() {
   const navigate = useNavigate();
@@ -21,7 +15,7 @@ function Login() {
   const handleLogin = async () => {
     try {
       setErrorBackend("");
-      const res = await fetch("http://localhost:3000/api/users/login", {
+      const res = await fetch(`${import.meta.env.VITE_API_URL}/api/users/login`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
